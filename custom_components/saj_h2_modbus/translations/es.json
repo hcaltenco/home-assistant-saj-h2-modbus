@@ -7,6 +7,7 @@
           "host": "La dirección IP de tu dispositivo Modbus del inversor SAJ",
           "name": "El prefijo que se usará para los sensores del inversor SAJ",
           "port": "El puerto TCP para conectarse al inversor SAJ",
+          "inverter_model": "Modelo de inversor",
           "scan_interval": "La frecuencia de consulta de los registros Modbus en segundos. Mínimo 60"
         }
       }
@@ -33,6 +34,7 @@
         "data": {
           "host": "Dirección IP o nombre de host del inversor",
           "port": "Puerto Modbus TCP",
+          "inverter_model": "Modelo de inversor",
           "scan_interval": "Intervalo de consulta en segundos (mín. 60)",
           "mqtt_host": "Host del broker MQTT (se ignora si MQTT de HA está activo)",
           "mqtt_port": "Puerto del broker MQTT",

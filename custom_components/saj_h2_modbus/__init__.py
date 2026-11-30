@@ -20,6 +20,7 @@ from .const import (
     ATTR_MANUFACTURER,
     DEFAULT_SCAN_INTERVAL,
     CONF_FAST_ENABLED,
+    CONF_INVERTER_MODEL,
     CONF_MQTT_HOST,
     CONF_MQTT_PORT,
     CONF_MQTT_USER,
@@ -127,9 +128,11 @@ async def async_update_options(hass: HomeAssistant, entry: SAJConfigEntry) -> No
         # new host or port cannot be applied to the running hub - the client
         # would keep talking to the old address. Rebuild everything instead;
         # setup also moves the entry's unique_id to the new host.
-        if (config[CONF_HOST], config[CONF_PORT]) != (
+        # The inverter model selects the register blocks, also fixed at setup.
+        if (config[CONF_HOST], config[CONF_PORT], config[CONF_INVERTER_MODEL]) != (
             hub.connection.host,
             hub.connection.port,
+            hub.inverter_model,
         ):
             await hass.config_entries.async_reload(entry.entry_id)
             return

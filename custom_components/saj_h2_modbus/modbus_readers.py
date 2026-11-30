@@ -224,6 +224,15 @@ OFFGRID_OUTPUT_FIELDS = [
     ("OutPowerVA", "16u", 1),
 ]
 
+# HS3 has no BMS block at 0xA000 (it reads all zeros); battery 1 values come
+# from the averaged-values range instead. Verified on HS3 hardware in #202.
+HS3_BATTERY_DATA_MAP = [
+    ("Bat1Voltage", None, 0.1),  # 0x51BB
+    ("Bat1Current", "16i"),  # 0x51BC
+    ("Bat1SOC", None),  # 0x51BD
+    ("Bat1Temperature", "16i", 0.1),  # 0x51BE
+]
+
 BATTERY_DATA_MAP = [
     ("BatNum", None, 1),
     ("BatCapcity", None, 1),
@@ -597,6 +606,13 @@ _DATA_READ_CONFIG = {
         "data_key": "battery_data",
         "default_factor": 0.01,
     },
+    "hs3_battery_data": {
+        "address": 0x51BB,
+        "count": 4,
+        "decode_map": HS3_BATTERY_DATA_MAP,
+        "data_key": "hs3_battery_data",
+        "default_factor": 0.01,
+    },
     "meter_a_data": {
         "address": 0xA03D,
         "count": 18,
@@ -837,6 +853,10 @@ async def read_offgrid_output_data(client: ModbusTcpClient, lock: Lock) -> DataD
 # Simple data reading wrappers - now using configuration-driven approach
 async def read_battery_data(client: ModbusTcpClient, lock: Lock) -> DataDict:
     return await _read_configured_data(client, lock, "battery_data")
+
+
+async def read_hs3_battery_data(client: ModbusTcpClient, lock: Lock) -> DataDict:
+    return await _read_configured_data(client, lock, "hs3_battery_data")
 
 
 # ============================================================================

@@ -7,6 +7,7 @@
           "host": "Die IP-Adresse Ihres SAJ-Wechselrichter-Modbus-Geräts",
           "name": "Das Präfix, das für Ihre SAJ-Wechselrichter-Sensoren verwendet werden soll",
           "port": "Der TCP-Port, über den eine Verbindung zum SAJ-Wechselrichter hergestellt werden soll",
+          "inverter_model": "Wechselrichtermodell",
           "scan_interval": "Die Abfragehäufigkeit der Modbus-Register in Sekunden. Mindestens 60"
         }
       }
@@ -33,6 +34,7 @@
         "data": {
           "host": "IP-Adresse oder Hostname des Wechselrichters",
           "port": "Modbus-TCP-Port",
+          "inverter_model": "Wechselrichtermodell",
           "scan_interval": "Abfrageintervall in Sekunden (min. 60)",
           "mqtt_host": "MQTT-Broker-Host (ignoriert, wenn HA MQTT aktiv ist)",
           "mqtt_port": "MQTT-Broker-Port",

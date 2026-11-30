@@ -43,6 +43,9 @@ CONF_MQTT_HOST = "mqtt_host"
 CONF_MQTT_PORT = "mqtt_port"
 CONF_MQTT_USER = "mqtt_user"
 CONF_MQTT_PASSWORD = "mqtt_password"
+CONF_INVERTER_MODEL = "inverter_model"
+MODEL_H2 = "H2"
+MODEL_HS3 = "HS3"
 
 # MQTT defaults
 DEFAULT_MQTT_PORT = 1883
@@ -63,6 +66,7 @@ DEFAULT_CONFIG_SCHEMA: dict[str, Any] = {
     CONF_MQTT_TOPIC_PREFIX: DEFAULT_MQTT_TOPIC_PREFIX,
     CONF_MQTT_PUBLISH_ALL: False,
     CONF_USE_HA_MQTT: False,
+    CONF_INVERTER_MODEL: MODEL_H2,
 }
 
 

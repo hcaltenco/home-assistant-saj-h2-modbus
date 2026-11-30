@@ -7,6 +7,7 @@
           "host": "The ip-address of your SAJ Inverter modbus device",
           "name": "The prefix to be used for your SAJ Inverter sensors",
           "port": "The TCP port on which to connect to the SAJ Inverter",
+          "inverter_model": "Inverter model",
           "scan_interval": "The polling frequency of the modbus registers in seconds"
         }
       }
@@ -33,6 +34,7 @@
         "data": {
           "host": "Inverter IP address or hostname",
           "port": "Modbus TCP port",
+          "inverter_model": "Inverter model",
           "scan_interval": "Polling interval in seconds (min. 60)",
           "mqtt_host": "MQTT broker host (ignored when HA MQTT is active)",
           "mqtt_port": "MQTT broker port",

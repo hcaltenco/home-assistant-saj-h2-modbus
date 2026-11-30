@@ -31,6 +31,9 @@ from .const import (
     CONF_MQTT_PORT,
     CONF_MQTT_USER,
     CONF_MQTT_PASSWORD,
+    CONF_INVERTER_MODEL,
+    MODEL_H2,
+    MODEL_HS3,
 )
 from .utils import get_config_value, get_config_values
 
@@ -41,6 +44,9 @@ DATA_SCHEMA = vol.Schema(
         vol.Optional(CONF_NAME, default=DEFAULT_NAME): str,
         vol.Required(CONF_HOST): str,
         vol.Required(CONF_PORT, default=DEFAULT_PORT): int,
+        vol.Optional(CONF_INVERTER_MODEL, default=MODEL_H2): vol.In(
+            [MODEL_H2, MODEL_HS3]
+        ),
         vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): vol.All(
             vol.Coerce(int), vol.Range(min=60, msg="invalid_scan_interval")
         ),
@@ -228,6 +234,9 @@ class SAJModbusOptionsFlowHandler(config_entries.OptionsFlow):
             {
                 vol.Required(CONF_HOST, default=cur[CONF_HOST]): str,
                 vol.Required(CONF_PORT, default=cur[CONF_PORT]): int,
+                vol.Optional(
+                    CONF_INVERTER_MODEL, default=cur[CONF_INVERTER_MODEL]
+                ): vol.In([MODEL_H2, MODEL_HS3]),
                 vol.Optional(CONF_SCAN_INTERVAL, default=scan_default): vol.All(
                     vol.Coerce(int), vol.Range(min=60, msg="invalid_scan_interval")
                 ),

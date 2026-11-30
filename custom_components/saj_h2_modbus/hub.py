@@ -25,6 +25,8 @@ from .const import (
     CONF_MQTT_PORT,
     CONF_MQTT_USER,
     CONF_MQTT_PASSWORD,
+    CONF_INVERTER_MODEL,
+    MODEL_HS3,
     DEFAULT_CONFIG_SCHEMA,
 )
 from . import modbus_readers
@@ -158,6 +160,18 @@ class SAJModbusHub(DataUpdateCoordinator[dict[str, Any]]):
         # Robust config loading (options priority, then data)
         self.ultra_fast_enabled = config[CONF_ULTRA_FAST_ENABLED]
         self.fast_enabled = config[CONF_FAST_ENABLED]
+        self.inverter_model = config[CONF_INVERTER_MODEL]
+        self._reader_groups = _READER_GROUPS
+        if self.inverter_model == MODEL_HS3:
+            self._reader_groups = [
+                [
+                    modbus_readers.read_hs3_battery_data
+                    if m is modbus_readers.read_battery_data
+                    else m
+                    for m in group
+                ]
+                for group in _READER_GROUPS
+            ]
 
         # Config extraction - MQTT (Fallback logic options -> data -> default)
         mqtt_host = config[CONF_MQTT_HOST]
@@ -466,7 +480,7 @@ class SAJModbusHub(DataUpdateCoordinator[dict[str, Any]]):
             if self._inverter_static_data:
                 new_cache.update(self._inverter_static_data)
 
-            for group in _READER_GROUPS:
+            for group in self._reader_groups:
                 for method in group:
                     if method in self._permanently_failed_blocks:
                         continue
