@@ -84,6 +84,9 @@ PENDING_FIELDS: list[tuple[str, str]] = (
         ("passive_bat_discharge_power", "passive_bat_discharge_power"),
         ("tou_outside_mode", "tou_outside_mode"),
         ("time_bat_dis", "time_bat_dis"),
+        ("ev_charge_strategy", "ev_charge_strategy"),
+        ("ev_max_charge_power", "ev_max_charge_power"),
+        ("ev_min_power_toggle", "ev_min_power_toggle"),
     ]
 )
 
@@ -185,6 +188,11 @@ MODBUS_ADDRESSES = {
             "address": 0x3660,
             "label": "time-sharing battery charge/discharge allow",
         },
+        # EV charger (HS3): 0=Off, 1=Standard, 2=Scheduled, 3=Surplus Solar
+        "ev_charge_strategy": {"address": 0x4B12, "label": "EV charge strategy"},
+        "ev_max_charge_power": {"address": 0x4B15, "label": "EV max charge power"},
+        # 0=off, 4=on (only applies in Surplus Solar mode)
+        "ev_min_power_toggle": {"address": 0x4B43, "label": "EV min power toggle"},
     },
 }
 

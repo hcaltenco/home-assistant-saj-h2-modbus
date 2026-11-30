@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from .const import DOMAIN
+from .const import DOMAIN, MODEL_HS3
 from .entity import SajBaseEntity
 from .utils import generate_slot_definitions
 
@@ -213,6 +213,39 @@ NUMBER_DEFINITIONS = [
         "unit": None,
         "setter": "set_passive_bat_discharge_power",
     },
+    # EV charger (HS3 with integrated charger)
+    {
+        "key": "ev_charge_strategy",
+        "name": "EV Charge Strategy",
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "default": 0,
+        "unit": None,
+        "setter": "set_ev_charge_strategy",
+        "allowed_values": [0, 1, 2, 3],
+    },
+    {
+        "key": "ev_max_charge_power",
+        "name": "EV Max Charge Power",
+        "min": 0,
+        "max": 11000,
+        "step": 100,
+        "default": 0,
+        "unit": "W",
+        "setter": "set_ev_max_charge_power",
+    },
+    {
+        "key": "ev_min_power_toggle",
+        "name": "EV Min Power Toggle",
+        "min": 0,
+        "max": 4,
+        "step": 4,
+        "default": 0,
+        "unit": None,
+        "setter": "set_ev_min_power_toggle",
+        "allowed_values": [0, 4],
+    },
 ]
 
 
@@ -325,6 +358,8 @@ async def async_setup_entry(
         + generate_slot_definitions("charge")["number"]
         + generate_slot_definitions("discharge")["number"]
     )
+    if hub.inverter_model != MODEL_HS3:
+        all_definitions = [d for d in all_definitions if not d["key"].startswith("ev_")]
 
     entities = [
         SajGenericNumberEntity(
