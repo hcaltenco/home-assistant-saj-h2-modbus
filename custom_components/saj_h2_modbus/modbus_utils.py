@@ -668,7 +668,13 @@ async def try_read_registers(
     max_retries: int = DEFAULT_READ_RETRIES,
     base_delay: float = DEFAULT_READ_BASE_DELAY,
     cap_delay: float = DEFAULT_READ_CAP_DELAY,
+    input_registers: bool = False,
 ) -> list[int]:
+    # input_registers=True reads via FC04 (e.g. the HS3 EV charger block).
+    read_method = (
+        client.read_input_registers if input_registers else client.read_holding_registers
+    )
+
     async def read_once():
         if ENABLE_DETAILED_MODBUS_READ_LOGGING:
             _LOGGER.debug("[read] unit=%s addr=%s count=%s", unit, hex(address), count)
@@ -676,7 +682,7 @@ async def try_read_registers(
             client,
             lock,
             unit,
-            client.read_holding_registers,
+            read_method,
             address=address,
             count=count,
         )

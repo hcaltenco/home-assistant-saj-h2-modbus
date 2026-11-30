@@ -380,6 +380,36 @@ SIDE_NET_DATA_MAP = [
     ("TOnGridOutPowerWatt", "16u", 1),
 ]
 
+# --- EV Charger (HS3 with integrated charger) ---
+# Block 1: FC04 (input registers) 0x309C-0x30AA, real-time charger data.
+EV_CHARGER_REALTIME_MAP = [
+    (None, "skip_bytes", 2),  # 0x309C mirrors the strategy at 0x4B12
+    ("ev_charger_state", "16u", 1),
+    ("ev_voltage_l1", "16u", 0.1),
+    ("ev_current_l1", "16u", 0.1),
+    ("ev_voltage_l2", "16u", 0.1),
+    ("ev_current_l2", "16u", 0.1),
+    ("ev_voltage_l3", "16u", 0.1),
+    ("ev_current_l3", "16u", 0.1),
+    (None, "skip_bytes", 2),
+    ("ev_charge_power", "16u", 1),
+    ("ev_charge_mode", "16u", 1),
+    (None, "skip_bytes", 2),
+    ("ev_session_energy", "16u", 1),
+    ("ev_total_energy", "32u", 0.001),
+]
+
+# Block 2: FC03 (holding registers) 0x4B12-0x4B43, charger config (writable).
+EV_CHARGER_CONFIG_MAP = [
+    ("ev_charge_strategy", "16u", 1),
+    (None, "skip_bytes", 4),
+    ("ev_max_charge_power", "16u", 1),
+    (None, "skip_bytes", 28),
+    ("ev_dynamic_power_limit", "16u", 1),
+    (None, "skip_bytes", 60),
+    ("ev_min_power_toggle", "16u", 1),
+]
+
 # --- End Static Decoding Maps ---
 
 
@@ -393,13 +423,16 @@ async def _read_modbus_data(
     default_decoder: str = "16u",
     default_factor: float = 0.01,
     log_level_on_error: int = logging.ERROR,
+    input_registers: bool = False,
 ) -> ReadResult:
     """Helper function to read and decode Modbus data with partial-error resilience."""
     errors: list[str] = []
     new_data: DataDict = {}
 
     try:
-        regs = await try_read_registers(client, lock, 1, start_address, count)
+        regs = await try_read_registers(
+            client, lock, 1, start_address, count, input_registers=input_registers
+        )
     except ValueError as ve:
         # Device explicitly rejected this register block (ExceptionResponse with
         # a deterministic code). Signal upstream so the hub can track failures
@@ -632,6 +665,23 @@ _DATA_READ_CONFIG = {
         "data_key": "inverter_settings",
         "default_factor": 1,
     },
+    "ev_charger_realtime": {
+        "address": 0x309C,
+        "count": 15,
+        "decode_map": EV_CHARGER_REALTIME_MAP,
+        "data_key": "ev_charger_realtime",
+        "default_factor": 1,
+        "input_registers": True,
+        "log_level_on_error": logging.DEBUG,
+    },
+    "ev_charger_config": {
+        "address": 0x4B12,
+        "count": 50,
+        "decode_map": EV_CHARGER_CONFIG_MAP,
+        "data_key": "ev_charger_config",
+        "default_factor": 1,
+        "log_level_on_error": logging.DEBUG,
+    },
 }
 
 _PHASE_READ_CONFIG = {
@@ -683,6 +733,7 @@ async def _read_configured_data(
         config["data_key"],
         default_factor=config.get("default_factor", 0.01),
         log_level_on_error=config.get("log_level_on_error", logging.ERROR),
+        input_registers=config.get("input_registers", False),
     )
     _log_partial_errors(
         config["data_key"], errors, config.get("log_level_on_error", logging.ERROR)
@@ -1034,3 +1085,53 @@ async def read_side_net_data(client: ModbusTcpClient, lock: Lock) -> DataDict:
 async def read_inverter_settings_data(client: ModbusTcpClient, lock: Lock) -> DataDict:
     """Reads inverter/battery setpoint registers (0x4023-0x4030)."""
     return await _read_configured_data(client, lock, "inverter_settings")
+
+
+# ============================================================================
+# EV CHARGER DATA (HS3 with integrated charger)
+# ============================================================================
+
+EV_CHARGER_STATES = {
+    1: "Unplugged",
+    2: "Scheduled Waiting",
+    3: "Charging",
+    4: "Surplus Solar Idle",
+    5: "Connected Idle",
+    6: "Paused",
+}
+
+EV_CHARGE_MODES = {
+    0: "Off",
+    1: "Charging",
+    2: "Scheduled Waiting",
+}
+
+EV_CHARGE_STRATEGIES = {
+    0: "Off",
+    1: "Standard",
+    2: "Scheduled",
+    3: "Surplus Solar",
+}
+
+
+async def read_ev_charger_realtime(client: ModbusTcpClient, lock: Lock) -> DataDict:
+    """Reads EV charger real-time data (FC04, 0x309C-0x30AA)."""
+    data = await _read_configured_data(client, lock, "ev_charger_realtime")
+    if "ev_charger_state" in data:
+        state = data["ev_charger_state"]
+        data["ev_charger_state_text"] = EV_CHARGER_STATES.get(state, f"Unknown ({state})")
+    if "ev_charge_mode" in data:
+        mode = data["ev_charge_mode"]
+        data["ev_charge_mode_text"] = EV_CHARGE_MODES.get(mode, f"Unknown ({mode})")
+    return data
+
+
+async def read_ev_charger_config(client: ModbusTcpClient, lock: Lock) -> DataDict:
+    """Reads EV charger settings (FC03, 0x4B12-0x4B43)."""
+    data = await _read_configured_data(client, lock, "ev_charger_config")
+    if "ev_charge_strategy" in data:
+        strategy = data["ev_charge_strategy"]
+        data["ev_charge_strategy_text"] = EV_CHARGE_STRATEGIES.get(
+            strategy, f"Unknown ({strategy})"
+        )
+    return data

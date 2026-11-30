@@ -2084,6 +2084,41 @@ inverter_settings_sensors = [
     },
 ]
 
+# --- EV charger (HS3 with integrated charger) ---
+ev_charger_power_sensors = [
+    {"name": "EV Charge Power", "key": "ev_charge_power", "icon": "ev-station", "enable": True},
+    {"name": "EV Max Charge Power", "key": "ev_max_charge_power", "icon": "ev-station", "enable": True},
+    {"name": "EV Dynamic Power Limit", "key": "ev_dynamic_power_limit", "icon": "ev-station", "enable": True},
+]
+
+ev_charger_voltage_sensors = [
+    {"name": f"EV Voltage L{n}", "key": f"ev_voltage_l{n}", "icon": "sine-wave", "enable": True}
+    for n in (1, 2, 3)
+]
+
+ev_charger_current_sensors = [
+    {"name": f"EV Current L{n}", "key": f"ev_current_l{n}", "icon": "current-ac", "enable": True}
+    for n in (1, 2, 3)
+]
+
+ev_charger_energy_sensors = [
+    {
+        "name": "EV Session Energy",
+        "key": "ev_session_energy",
+        "icon": "ev-station",
+        "enable": True,
+        "unit_of_measurement": UnitOfEnergy.WATT_HOUR,
+    },
+    {"name": "EV Total Energy", "key": "ev_total_energy", "icon": "ev-station", "enable": True},
+]
+
+ev_charger_info_sensors = [
+    {"name": "EV Charger State", "key": "ev_charger_state_text", "icon": "ev-plug-type2", "enable": True},
+    {"name": "EV Charge Mode", "key": "ev_charge_mode_text", "icon": "ev-station", "enable": True},
+    {"name": "EV Charge Strategy", "key": "ev_charge_strategy_text", "icon": "cog-outline", "enable": True},
+    {"name": "EV Min Power Toggle", "key": "ev_min_power_toggle", "icon": "lightning-bolt-outline", "enable": True},
+]
+
 SENSOR_TYPES = {
     **create_sensor_descriptions(power_sensors_group, power_sensors),
     **create_sensor_descriptions(apparent_power_sensors_group, apparent_power_sensors),
@@ -2105,6 +2140,13 @@ SENSOR_TYPES = {
     **create_sensor_descriptions(information_sensors_group, anti_reflux_sensors),
     **create_sensor_descriptions(power_factor_sensors_group, power_factor_sensors),
     **create_sensor_descriptions(information_sensors_group, inverter_settings_sensors),
+    **create_sensor_descriptions(power_sensors_group, ev_charger_power_sensors),
+    **create_sensor_descriptions(voltage_sensors_group, ev_charger_voltage_sensors),
+    **create_sensor_descriptions(current_sensors_group, ev_charger_current_sensors),
+    **create_sensor_descriptions(
+        energy_sensors_total_increasing_group, ev_charger_energy_sensors
+    ),
+    **create_sensor_descriptions(information_sensors_group, ev_charger_info_sensors),
 }
 
 DEVICE_STATUSSES = {

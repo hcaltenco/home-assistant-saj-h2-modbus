@@ -11,7 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import SENSOR_TYPES, SajModbusSensorEntityDescription
+from .const import MODEL_HS3, SENSOR_TYPES, SajModbusSensorEntityDescription
 from .entity import SajBaseEntity
 from .hub import SAJModbusHub, FAST_POLL_SENSORS, ADVANCED_LOGGING
 
@@ -27,6 +27,8 @@ async def async_setup_entry(
 
     entities = []
     for description in SENSOR_TYPES.values():
+        if description.key.startswith("ev_") and hub.inverter_model != MODEL_HS3:
+            continue
         if description.key in FAST_POLL_SENSORS:
             # Create BOTH entities for fast-poll sensors:
             # 1. Normal entity (60s, with long-term statistics)

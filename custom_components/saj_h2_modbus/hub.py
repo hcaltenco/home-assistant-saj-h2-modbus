@@ -171,6 +171,11 @@ class SAJModbusHub(DataUpdateCoordinator[dict[str, Any]]):
                     for m in group
                 ]
                 for group in _READER_GROUPS
+            ] + [
+                [
+                    modbus_readers.read_ev_charger_realtime,
+                    modbus_readers.read_ev_charger_config,
+                ]
             ]
 
         # Config extraction - MQTT (Fallback logic options -> data -> default)
